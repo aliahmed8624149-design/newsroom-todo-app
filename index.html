@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newsroom Tasks</title>
+  <style>
+    /* =========================
+       BASIC RESET & BODY
+       ========================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    /* =========================
+       MAIN CARD CONTAINER
+       ========================= */
+    .todo-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 1.5rem;
+    }
+
+    .todo-card h1 {
+      font-size: 1.5rem;
+      color: #1a1a1a;
+      margin-bottom: 1.25rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* =========================
+       INPUT SECTION
+       ========================= */
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-group input[type="text"] {
+      flex: 1;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #dde2e7;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-group input[type="text"]:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .input-group button {
+      padding: 0.65rem 1.2rem;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .input-group button:hover {
+      background: #2563eb;
+    }
+
+    .input-group button:active {
+      transform: scale(0.97);
+    }
+
+    /* Image URL input row */
+    .img-input-row {
+      margin-bottom: 1rem;
+    }
+
+    .img-input-row input {
+      width: 100%;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid #dde2e7;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #555;
+      outline: none;
+    }
+
+    .img-input-row input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .img-input-row small {
+      display: block;
+      margin-top: 0.25rem;
+      color: #9ca3af;
+      font-size: 0.78rem;
+    }
+
+    /* =========================
+       FILTER BUTTONS
+       ========================= */
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .filters button {
+      padding: 0.4rem 0.9rem;
+      border: 1px solid #dde2e7;
+      background: #ffffff;
+      color: #555;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filters button:hover {
+      background: #f1f5f9;
+    }
+
+    .filters button.active {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    /* =========================
+       TASK LIST
+       ========================= */
+    .task-list {
+      list-style: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.9rem 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s ease;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-item:hover {
+      background: #fafbfc;
+      border-radius: 6px;
+    }
+
+    /* Checkbox */
+    .task-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #3b82f6;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    /* Task content wrapper */
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Task text */
+    .task-text {
+      font-size: 0.95rem;
+      color: #1f2937;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    /* Completed task style */
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    /* Task image */
+    .task-image {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Delete button */
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Empty state message */
+    .empty-msg {
+      text-align: center;
+      color: #9ca3af;
+      padding: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* =========================
+       RESPONSIVE TWEAKS
+       ========================= */
+    @media (max-width: 480px) {
+      .todo-card {
+        padding: 1rem;
+      }
+
+      .todo-card h1 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main card wrapper -->
+  <div class="todo-card">
+    <h1>Newsroom Tasks</h1>
+
+    <!-- Task text input -->
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="What needs to be done?" autocomplete="off" />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <!-- Optional image URL input -->
+    <div class="img-input-row">
+      <input type="text" id="imgInput" placeholder="Paste image URL (optional)" autocomplete="off" />
+      <small>Tip: Leave blank if no image is needed.</small>
+    </div>
+
+    <!-- Filter controls -->
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+    </div>
+
+    <!-- Task list container -->
+    <ul class="task-list" id="taskList">
+      <!-- Tasks injected here by JavaScript -->
+    </ul>
+  </div>
+
+  <script>
+    /* =====================================================
+       NEWSROOM TODO APP - Vanilla JavaScript
+       ===================================================== */
+
+    // Grab DOM elements
+    const taskInput = document.getElementById('taskInput');
+    const imgInput  = document.getElementById('imgInput');
+    const addBtn    = document.getElementById('addBtn');
+    const taskList  = document.getElementById('taskList');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    let currentFilter = 'all';
+
+    // ------------------------------------------------------
+    // 1. LOAD TASKS FROM localStorage (or use sample news)
+    // ------------------------------------------------------
+    let tasks = JSON.parse(localStorage.getItem('newsTodoTasks'));
+
+    // If no saved tasks, inject sample news articles with images
+    if (!tasks || tasks.length === 0) {
+      tasks = [
+        {
+          id: 1704067200000,
+          text: "Breaking: New renewable energy milestone reached by coastal city. Officials confirm 100% clean power for 30 consecutive days.",
+          image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&q=80",
+          completed: false
+        },
+        {
+          id: 1704153600000,
+          text: "Tech giant announces AI-powered accessibility tools for visually impaired users, rolling out next quarter.",
+          image: "https://images.unsplash.com/photo-1555255707-c07966088b7b?w=600&q=80",
+          completed: true
+        },
+        {
+          id: 1704240000000,
+          text: "Local bakery wins international award for sourdough innovation. Owner credits grandmother's century-old starter.",
+          image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80",
+          completed: false
+        }
+      ];
+      saveTasks();
+    }
+
+    // ------------------------------------------------------
+    // 2. SAVE TASKS TO localStorage
+    // ------------------------------------------------------
+    function saveTasks() {
+      localStorage.setItem('newsTodoTasks', JSON.stringify(tasks));
+    }
+
+    // ------------------------------------------------------
+    // 3. RENDER THE TASK LIST
+    // ------------------------------------------------------
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      const filteredTasks = tasks.filter(task => {
+        if (currentFilter === 'completed') return task.completed;
+        if (currentFilter === 'pending')   return !task.completed;
+        return true;
+      });
+
+      if (filteredTasks.length === 0) {
+        const msg = document.createElement('li');
+        msg.className = 'empty-msg';
+        msg.textContent = currentFilter === 'all'
+          ? 'No tasks yet. Add one above!'
+          : 'No tasks match this filter.';
+        taskList.appendChild(msg);
+        return;
+      }
+
+      filteredTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.completed ? ' completed' : '');
+
+        // Checkbox
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.setAttribute('aria-label', 'Toggle task completion');
+        checkbox.addEventListener('change', () => toggleTask(task.id));
+
+        // Content wrapper (text + optional image)
+        const content = document.createElement('div');
+        content.className = 'task-content';
+
+        // Task text
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = task.text;
+        content.appendChild(span);
+
+        // Task image (if provided)
+        if (task.image && task.image.trim() !== '') {
+          const img = document.createElement('img');
+          img.className = 'task-image';
+          img.src = task.image;
+          img.alt = 'Task image';
+          img.loading = 'lazy';
+          // Fallback if image fails to load
+          img.onerror = function() {
+            this.style.display = 'none';
+          };
+          content.appendChild(img);
+        }
+
+        // Delete button
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.innerHTML = '&times;';
+        delBtn.setAttribute('aria-label', 'Delete task');
+        delBtn.title = 'Delete task';
+        delBtn.addEventListener('click', () => deleteTask(task.id));
+
+        // Assemble row
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        li.appendChild(delBtn);
+
+        taskList.appendChild(li);
+      });
+    }
+
+    // ------------------------------------------------------
+    // 4. ADD A NEW TASK
+    // ------------------------------------------------------
+    function addTask() {
+      const text = taskInput.value.trim();
+      const image = imgInput.value.trim();
+
+      if (!text) return; // Ignore empty text
+
+      const newTask = {
+        id: Date.now(),
+        text: text,
+        image: image,
+        completed: false
+      };
+
+      tasks.unshift(newTask); // Add to top so newest appears first
+      saveTasks();
+      taskInput.value = '';
+      imgInput.value = '';
+      taskInput.focus();
+      renderTasks();
+    }
+
+    // ------------------------------------------------------
+    // 5. TOGGLE COMPLETED STATUS
+    // ------------------------------------------------------
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    // ------------------------------------------------------
+    // 6. DELETE A TASK
+    // ------------------------------------------------------
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    // ------------------------------------------------------
+    // 7. EVENT LISTENERS
+    // ------------------------------------------------------
+    addBtn.addEventListener('click', addTask);
+
+    taskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    imgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        renderTasks();
+      });
+    });
+
+    // ------------------------------------------------------
+    // 8. INITIAL RENDER ON PAGE LOAD
+    // ------------------------------------------------------
+    renderTasks();
+  </script>
+</body>
+</html>
+
